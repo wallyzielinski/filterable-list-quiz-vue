@@ -4,7 +4,9 @@
   "description": "Set of Frontend Dev-focused build tools to streamline and maintain consistent code bases in fast-paced agency settings",
   "author": "Walt Zielinski",
   "scripts": {
-    "build": "gulp build"
+    "build": "gulp build",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui"
   },
   "browserslist": [
     "last 3 versions",
@@ -13,6 +15,7 @@
     "not ie <= 8"
   ],
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "autoprefixer": "7.2.5",
     "browser-sync": "2.12.8",
     "browsersync-ssi": "0.2.4",

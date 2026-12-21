@@ -39,6 +39,19 @@ _You may skip this step as the Vue Code Sample is already set up_
 
 Before running the project, be sure to update the `skeletor.config.js` file in the root of the project directory. There, you'll be able to update things like the local url and whether or not you want to proxy that url or work entirely off the file system.
 
+## End-to-end tests
+
+A Playwright suite in `tests/e2e/` describes how the showroom, filters, compare and EV Explorer should behave. It is the parity check for the React port.
+
+```sh
+npx playwright install chromium   # once
+npm run test:e2e                  # or: npm run test:e2e:ui
+```
+
+- It serves the committed `Static/dist` build from the repo root (needs `python3`), so run `npx gulp build` first if you've changed `Static/src`.
+- The cars API is mocked with `tests/e2e/fixtures/cars.ts`; no test touches the network.
+- Selectors live in one page object, `tests/e2e/support/app.ts`, so a new implementation (such as the React port) only needs to change that file.
+
 ## Gulp Tasks
 
  -	`gulp`: Default command will spin up a BrowserSync server and watch all your SASS and JS files for changes, compiling when necessary. It will also watch for new icons added to the sprites directory.
