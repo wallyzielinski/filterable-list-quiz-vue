@@ -9,7 +9,7 @@ gulp.task('watch', function () {
 
 gulp.task('watch:bs', function () {
   gulp.watch(`${global.skltr.sass}/**/*.scss`, gulp.series('sass:watch:bs'))
-  gulp.watch(`${global.skltr.vectors}/**/*.svg`, gulp.series('svg:sprite', 'browserSync:reload'))
+  // gulp.watch(`${global.skltr.vectors}/**/*.svg`, gulp.series('svg:sprite', 'browserSync:reload'))
   // gulp.watch(`${global.skltr.vectors}/inline/*.svg`, gulp.series('svg:inline'));
   gulp.watch(
     `${global.skltr.jsSrc}/**/*.js`,
