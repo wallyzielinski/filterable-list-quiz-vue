@@ -84,7 +84,7 @@
 
           <div class="showroom__selected-filters">
             <span v-for="filter in filterTags" aria-live="polite">
-              <button class="showroom__tag" v-on:click="removeFilter($event)" :data-filter-value="filter.value" :data-filter-type="filter.type" :aria-label="'Deselect ' + filter.value">
+              <button class="showroom__tag" v-on:click="removeFilter(filter)" :data-filter-value="filter.value" :data-filter-type="filter.type" :aria-label="'Deselect ' + filter.label">
                   {{ filter.label }}
                   <svg class="showroom__x-btn" role="presentation">
                     <use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="Static/assets/images/sprites/vector-spritesheet.svg#icon-x"></use>
@@ -111,7 +111,7 @@
                 </div>
               </li>
 
-              <li v-for="(car, index) in applyFilters" v-bind:key="car.id" v-bind:data-index="index" class="showroom__vehicle" :data-selected="(selected.indexOf(car.id) > 0)">
+              <li v-for="(car, index) in applyFilters.slice(0, maxShown)" v-bind:key="car.id" v-bind:data-index="index" class="showroom__vehicle" :data-selected="(selected.indexOf(car.id) > -1)">
                 <article :class="(selected.length == maxSelected && selected.indexOf(car.id) == -1) ? 'showroom__content showroom__content--disabled' : 'showroom__content'" :key="car.id" :aria-label="car.brand + ' ' + car.name">
                   <input type="checkbox" name="selected" :id="'selected-' + car.id" :value="car.id" v-model="selected" :disabled="(selected.length == maxSelected && selected.indexOf(car.id) == -1)" >
                   <label :for="'selected-' + car.id" v-html="(selected.indexOf(car.id) == -1) ? 'Compare' : 'Selected'"></label>
@@ -167,7 +167,7 @@
                 </li>
             </ul>
 
-            <div class="showroom__load-more" v-if="refined.length >= maxShown">
+            <div class="showroom__load-more" v-if="refined.length > maxShown">
               <button class="btn-primary" v-on:click="loadMore">Load More</button>
             </div>
 

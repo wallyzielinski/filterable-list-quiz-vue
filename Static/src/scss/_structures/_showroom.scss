@@ -455,6 +455,13 @@
 		// }
 	// }
 
+	&__error {
+		padding: rem(60) rem(20);
+		color: $black;
+		font-size: rem(18);
+		text-align: center;
+	}
+
 	&__select-label {
 		color: $black;
 		font-size: rem(12);
@@ -464,7 +471,7 @@
 	&__selected-filters {
 		margin-bottom: rem(20);
 
-		@include breakpoint($max-small) {
+		@include breakpoint(max-width $max-small) {
 			margin: 0 rem(-20) rem(20);
 			padding: 0 rem(20);
 			// white-space: pre;

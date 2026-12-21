@@ -1,3 +1,5 @@
+@use "sass:color";
+
 /*------------------------------------------
  Buttons
 -------------------------------------------*/
@@ -103,7 +105,7 @@
 	background: #3bb2bc;
 
 	&:hover:not([disabled]) {
-		background-color: lighten(#3bb2bc, 8%);
+		background-color: color.adjust(#3bb2bc, $lightness: 8%);
 		color: $black;
 	}
 }

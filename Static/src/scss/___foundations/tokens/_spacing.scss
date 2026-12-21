@@ -1,3 +1,5 @@
+@use "sass:map";
+
 /*------------------------------------------
  Spacing
 -------------------------------------------*/
@@ -30,7 +32,7 @@ $spacing-sizes-outside: (
   lg: 50
 );
 @function spacing-outside($size, $scale: 1) {
-  @return rem( (map-get($spacing-sizes-outside, $size) * $scale) );
+  @return rem( (map.get($spacing-sizes-outside, $size) * $scale) );
 }
 
 $spacing-sizes-inside: (
@@ -41,5 +43,5 @@ $spacing-sizes-inside: (
   xxxs: 10
 );
 @function spacing-inside($size, $scale: 1) {
-  @return rem( (map-get($spacing-sizes-inside, $size) * $scale) );
+  @return rem( (map.get($spacing-sizes-inside, $size) * $scale) );
 }

@@ -1,3 +1,8 @@
+@use "sass:list";
+@use "sass:math";
+@use "sass:meta";
+@use "sass:string";
+
 /*------------------------------------------
  Utilities
 -------------------------------------------*/
@@ -6,8 +11,8 @@
 /// @param {Number} $number - Number to remove unit from
 /// @return {Number} - Unitless number
 @function strip-units($number) {
-    @if type-of($number) == 'number' and not unitless($number) {
-        @return $number / ($number * 0 + 1);
+    @if meta.type-of($number) == 'number' and not math.is-unitless($number) {
+        @return math.div($number, $number * 0 + 1);
     }
   
     @return $number;
@@ -19,13 +24,13 @@ $base: 16;
 // eg. for a relational value of 12px write rem(12)
 // Assumes $em-base is the font-size of <html>
 @function rem($pxval) {
-    @if not unitless($pxval) {
+    @if not math.is-unitless($pxval) {
         $pxval: strip-units($pxval);
     } 
-    @if not unitless($base) {
+    @if not math.is-unitless($base) {
         $base: strip-units($base);
     }
-    @return ($pxval / $base) * 1rem;  
+    @return math.div($pxval, $base) * 1rem;  
 }
 
 @mixin absolute($t, $r, $b, $l) {
@@ -118,15 +123,20 @@ $base: 16;
 }
 
 @mixin triangle($size, $color, $direction) {
-    $width: nth($size, 1);
-    $height: nth($size, length($size));
-    $foreground-color: nth($color, 1);
-    $background-color: if(length($color)==2, nth($color, 2), transparent);
+    $width: list.nth($size, 1);
+    $height: list.nth($size, list.length($size));
+    $foreground-color: list.nth($color, 1);
+    $background-color: transparent;
+    @if list.length($color) == 2 {
+        $background-color: list.nth($color, 2);
+    }
     height: 0;
     width: 0;
     @if ($direction==up) or ($direction==down) or ($direction==right) or ($direction==left) {
-        $width: $width / 2;
-        $height: if(length($size) > 1, $height, $height/2);
+        $width: math.div($width, 2);
+        @if list.length($size) == 1 {
+            $height: math.div($height, 2);
+        }
         @if $direction==up {
             border-bottom: $height solid $foreground-color;
             border-left: $width solid $background-color;
@@ -323,7 +333,7 @@ $visibilityBreakPoint3: $min-large;
 
 // inline svg
 @function to-string($value) {
-	@return inspect($value);
+	@return meta.inspect($value);
 }
 
 /// Replace `$search` with `$replace` in `$string`
@@ -333,10 +343,10 @@ $visibilityBreakPoint3: $min-large;
 /// @param {String} $replace ('') - New value
 /// @return {String} - Updated string
 @function str-replace($string, $search, $replace: '') {
-	$index: str-index($string, $search);
+	$index: string.index($string, $search);
 
 	@if $index {
-		@return str-slice($string, 1, $index - 1) + $replace + str-replace(str-slice($string, $index + str-length($search)), $search, $replace);
+		@return string.slice($string, 1, $index - 1) + $replace + str-replace(string.slice($string, $index + string.length($search)), $search, $replace);
 	}
 
 	@return $string;

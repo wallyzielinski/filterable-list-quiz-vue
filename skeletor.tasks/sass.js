@@ -7,8 +7,7 @@ var gulp = require('gulp'),
   cssnano = require('cssnano')
 
 var sassSettings = {
-  outputStyle: 'expanded',
-  includePaths: ['./node_modules/breakpoint-sass/stylesheets']
+  outputStyle: 'expanded'
 }
 
 var postcssPlugins = []

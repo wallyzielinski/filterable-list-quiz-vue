@@ -1,3 +1,7 @@
+@use "sass:list";
+@use "sass:map";
+@use "sass:meta";
+
 /*------------------------------------------
  Breakpoints
 -------------------------------------------*/
@@ -9,19 +13,42 @@ $breakpoints: (
 	xlarge: 1500px  /* Large screens ------------- */
 );
 
-$min-medium: map-get($breakpoints, medium);
-$min-large: map-get($breakpoints, large);
-$min-xlarge: map-get($breakpoints, xlarge);
+$min-medium: map.get($breakpoints, medium);
+$min-large: map.get($breakpoints, large);
+$min-xlarge: map.get($breakpoints, xlarge);
 
-$max-small: map-get($breakpoints, medium)  - 1px;
-$max-medium: map-get($breakpoints, large)  - 1px;
-$max-large: map-get($breakpoints, xlarge)  - 1px;
+$max-small: map.get($breakpoints, medium)  - 1px;
+$max-medium: map.get($breakpoints, large)  - 1px;
+$max-large: map.get($breakpoints, xlarge)  - 1px;
 
 
-$small: map-get($breakpoints, small);
-$medium: $min-medium,'no-query' true;
-$large:  $min-large,'no-query' true;
-$xlarge:  $min-xlarge,'no-query' true;
+$small: map.get($breakpoints, small);
+$medium: $min-medium;
+$large:  $min-large;
+$xlarge:  $min-xlarge;
 
 $full-width: 1500px;
 $content-width: 980px;
+
+/// Media query helper (replaces the breakpoint-sass library, same output).
+///   breakpoint(768px)            -> (min-width: 768px)
+///   breakpoint(max-width 767px)  -> (max-width: 767px)
+///   breakpoint(768px 1223px)     -> (min-width: 768px) and (max-width: 1223px)
+/// A bare number is always a min-width: use `max-width $max-small` for "small only".
+@mixin breakpoint($query) {
+	$media: null;
+
+	@if meta.type-of($query) == 'number' {
+		$media: '(min-width: #{$query})';
+	} @else if list.length($query) == 2 and meta.type-of(list.nth($query, 1)) == 'number' {
+		$media: '(min-width: #{list.nth($query, 1)}) and (max-width: #{list.nth($query, 2)})';
+	} @else if list.length($query) == 2 {
+		$media: '(#{list.nth($query, 1)}: #{list.nth($query, 2)})';
+	} @else {
+		@error 'breakpoint(): unsupported query `#{meta.inspect($query)}`';
+	}
+
+	@media #{$media} {
+		@content;
+	}
+}

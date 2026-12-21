@@ -194,7 +194,7 @@ h2.modal-title {
 		top: -1px;
 		vertical-align: middle;
 		z-index: 1;
-		@include breakpoint($max-small) {
+		@include breakpoint(max-width $max-small) {
 			display: none;
 		}
 	}
@@ -237,7 +237,7 @@ h2.modal-title {
 }
 
 // .icon-text {
-// 	@include breakpoint($max-small) {
+// 	@include breakpoint(max-width $max-small) {
 // 		display: inline-block;
 // 		text-indent: -9999px;
 // 	}

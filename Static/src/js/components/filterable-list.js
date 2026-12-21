@@ -26,18 +26,28 @@ var HERO_filterableList = {
 				},
 				error: function() {
 					console.error('unable to load data');
+					_.showLoadError();
 				}
 			});
 		} else {
-			data = JSON.parse(_.config.data);
+			var data = JSON.parse(_.config.data);
 			_.setup(data, explorerResults);
 		}
 		
 	},
 
+	// The list can't render without data: swap the spinner for a message and keep the raw template hidden.
+	showLoadError: function() {
+		$('#showroom').hide();
+		$('.vue-loader').replaceWith(
+			'<p class="showroom__error" role="alert">Sorry, we couldn\u2019t load the vehicle list. Please refresh the page to try again.</p>'
+		);
+	},
+
 	setup: function(data, explorerResults) {
 		var _ = this,
 			filterBy,
+			showExplorer = false,
 			sortState = 'default',
 			qstring = (window.location.hash) ? window.location.hash.slice(1).split('&') : '',
 			query = {};
@@ -155,7 +165,7 @@ var HERO_filterableList = {
 					},
 					{
 						'label': 'Plug-in Hybrid',
-						'value': 'Plug-In Hybrid'
+						'value': 'Plug-in Hybrid'
 					}
 				]
 			},
@@ -390,6 +400,8 @@ var HERO_filterableList = {
 			explorerQuestions: explorerQuestions, 
 			explorerList: [],
 			explorerResults: explorerResults, 
+			exploreBy: $.extend(true, {}, filterByData),
+			showExplorer: showExplorer,
 			showPerPage: 30
 		};
 
@@ -428,7 +440,7 @@ var HERO_filterableList = {
 						var currentFilter = __.findWhere(_.questions, {id: _.currentQuestion}).filter; 
  
 						// For each type of filer, check if it's set and if so, apply the filter. 
-						for (attr in _.exploreBy) { 
+						for (var attr in _.exploreBy) { 
 							var blank = filterByData[attr]; 
  
 							if (attr !== currentFilter || (_.currentQuestion == _.questions.length && _.progress >= 100 )) { 
@@ -597,7 +609,7 @@ var HERO_filterableList = {
 				passToShowroom: function(e) { 
 					var _ = this; 
  
-					_.$parent.filterBy = $.extend({},true,_.exploreBy); 
+					_.$parent.filterBy = $.extend(true, {}, _.exploreBy); 
 					_.$parent.explorerResults = sessionStorage.getItem('ev-explorer-results'); 
  
 					window['evExplorerModal'].hide(); 
@@ -687,6 +699,7 @@ var HERO_filterableList = {
 							if (_.showExplorer) { 
 								window.setTimeout( function() { 
 									window.evExplorerModal.show(); 
+									_.showExplorer = false;
 								}, 750); 
 								 
 							} 
@@ -695,14 +708,6 @@ var HERO_filterableList = {
 				});
 			},
 			watch: {
-				persona: function(newVal, val) {
-					var _ = this;
-
-					if (_.persona.length < 1) {
-						// Remove active personas
-						$('.showroom__group button').removeClass('active');
-					}
-				},
 				refined: function(nv, ov) {
 					var _ = this;
 
@@ -727,22 +732,11 @@ var HERO_filterableList = {
 						
 					}
 
-					// Set active state on persona filters if the current filters exactly match
-					var allPersonas =  [],
-						currentFilters = JSON.stringify(_.filterBy);
+					// New results start back at the first page
+					_.maxShown = state.showPerPage;
 
-					$('.showroom__group button').each(function(i, item) {
-						var $this = $(this);
-
-						allPersonas.push($this.attr('data-persona'));
-					});
-
-					if (__.contains(allPersonas, currentFilters) && currentFilters !== filterByData) {
-						var activePersona = $("[data-persona='" + currentFilters + "']");
-
-						$('.showroom__group button').not(activePersona).removeClass('active');
-						activePersona.addClass('active'); 
-					}
+					// Wait for the DOM so "My Matches" has its latest data-persona
+					_.$nextTick(_.updateActivePersona);
 				}
 			},
 			computed: {
@@ -753,7 +747,7 @@ var HERO_filterableList = {
 					state.filteredList = _.cars; 
 					 
 					// For each type of filer, check if it's set and if so, apply the filter.
-					for (attr in _.filterBy) { 
+					for (var attr in _.filterBy) { 
 						var blank = filterByData[attr];
 
 						if (_.filterBy[attr].toString() !== blank.toString()) { 
@@ -777,14 +771,14 @@ var HERO_filterableList = {
 					var obj = {};
 
 					// For each type of filter, find the option and value by the filterOptions object, and push to the appliedFilters array
-					for (attr in _.filterBy) { 
+					for (var attr in _.filterBy) { 
 						var blank = filterByData[attr];
 
 						if (_.filterBy[attr].toString() !== blank.toString()) {
 
 							// Handling arrays vs strings/numbers. Could be implified.
 							if ($.isArray(_.filterBy[attr])) {
-								for (i = 0; i < _.filterBy[attr].length; i++) {
+								for (var i = 0; i < _.filterBy[attr].length; i++) {
 									var filterObject = __.findWhere(_.filterOptions[attr].options, {value: _.filterBy[attr][i]});
 
 									obj = {};
@@ -829,51 +823,32 @@ var HERO_filterableList = {
 				sortList: function(data) {
 					var _ = this;
 
-					if (_.showroomSort == "seat-desc") {
-						data = data.sort(function(a, b) {
-							if (a.seats > b.seats) { return -1; }
-							if (a.seats < b.seats) { return 1; }
-							return 0;
-						});
-					} else if(_.showroomSort == "price-asc") {
-						data = data.sort(function(a, b) {
-							if (a.price < b.price) { return -1; }
-							if (a.price > b.price) { return 1; }
-							return 0;
-						});
-					} else if(_.showroomSort == "price-desc") {
-						data = data.sort(function(a, b) {
-							if (a.price > b.price) { return -1; }
-							if (a.price < b.price) { return 1; }
-							return 0;
-						});
-					} else if(_.showroomSort == "range-electric") {
-						data = data.sort(function(a, b) {
-							if (a.electricRange > b.electricRange) { return -1; }
-							if (a.electricRange < b.electricRange) { return 1; }
-							return 0;
-						});
-					} else if(_.showroomSort == "range-total") {
-						data = data.sort(function(a, b) {
-							if (a.totalRange > b.totalRange) { return -1; }
-							if (a.totalRange < b.totalRange) { return 1; }
-							return 0;
-						});
-					} else {
-						data = data.sort(function(a, b) {
-							if (a.name < b.name) { return -1; }
-							if (a.name > b.name) { return 1; }
-							return 0;
-						});
-					}
+					var byName = function(a, b) {
+						return a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true });
+					};
+					var ascending = function(key) {
+						return function(a, b) { return (a[key] - b[key]) || byName(a, b); };
+					};
+					var descending = function(key) {
+						return function(a, b) { return (b[key] - a[key]) || byName(a, b); };
+					};
+					var compare = {
+						'seat-desc': descending('seats'),
+						'price-asc': ascending('price'),
+						'price-desc': descending('price'),
+						'range-electric': descending('electricRange'),
+						'range-total': descending('totalRange')
+					}[_.showroomSort] || byName;
 
-					return data;
+					// Copy first: sorting in place would reorder the shared `cars` array
+					return data.slice().sort(compare);
 				},
 				// Logic for carComparison 
 				compareCars: function(selected, cars) { 
 					var _ = this;
  
-					state.compared = cars.filter(function(car) { 
+					// Columns follow the list's current sort order
+					state.compared = _.sortList(cars).filter(function(car) { 
 						return $.inArray(car.id, selected) > -1; 
 					}); 
 				}, 
@@ -906,28 +881,58 @@ var HERO_filterableList = {
 				},
 
 				// Clear a single filter (through pills)
-				removeFilter: function(e) {
+				removeFilter: function(filter) {
 					var _ = this,
-						el = $(e.target),
-						type = el.attr('data-filter-type'),
-						value = el.attr('data-filter-value'),
-						label = el.text().trim(),
-						newFilters;
-					
-					// needs cleanup
-					if (type == 'range') {
-						newFilters = 0;
-					} else if ( (typeof _.filterBy[type] == 'array' && _.filterBy[type].length == 1) || typeof _.filterBy[type] == 'string') {
-						newFilters = '';
-					} else {
-						newFilters = _.filterBy[type].filter(function(f) {
-							return f.toString() !== value.toString();
-						});
-					}
-					
+						current = _.filterBy[filter.type];
+
 					_.persona = '';
-					_.filterBy[type] = newFilters;
+
+					if ($.isArray(current)) {
+						_.filterBy[filter.type] = current.filter(function(f) {
+							return f.toString() !== filter.value.toString();
+						});
+					} else {
+						// Single-value filters go back to their default ('' or 0)
+						_.filterBy[filter.type] = $.extend(true, {}, filterByData)[filter.type];
+					}
 				},
+				// Highlight the persona whose filters match the current ones exactly (if any)
+				updateActivePersona: function() {
+					var _ = this,
+						current = _.normalizeFilters(_.filterBy),
+						none = _.normalizeFilters(filterByData);
+
+					$('.showroom__group button').each(function() {
+						var persona = $(this).attr('data-persona'),
+							match = false;
+
+						if (persona && current !== none) {
+							try {
+								match = _.normalizeFilters(JSON.parse(persona)) === current;
+							} catch (err) {
+								match = false;
+							}
+						}
+
+						$(this).toggleClass('active', match);
+					});
+				},
+
+				// Comparable form of a filter object: fixed key order, values as strings, arrays sorted
+				normalizeFilters: function(filters) {
+					var normalized = {};
+
+					for (var key in filterByData) {
+						var value = filters[key];
+
+						normalized[key] = $.isArray(value)
+							? value.map(String).sort()
+							: String(value === undefined || value === null ? '' : value);
+					}
+
+					return JSON.stringify(normalized);
+				},
+
 				applyPersona: function(e) {
 					var _ = this;
 

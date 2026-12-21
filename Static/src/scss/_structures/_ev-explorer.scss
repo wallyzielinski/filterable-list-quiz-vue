@@ -1,3 +1,5 @@
+@use "sass:color";
+
 .ev-explorer {
 
 	$evex: &;
@@ -110,7 +112,7 @@
 	&__progress-fill {
 		// margin: 0 rem(-15);
 		height: 6px;
-		background: linear-gradient(270deg, $accent 0%, darken($accent, 10%) 100%);
+		background: linear-gradient(270deg, $accent 0%, color.adjust($accent, $lightness: -10%) 100%);
 		position: relative;
 
 		.ev-explorer__progress-empty {

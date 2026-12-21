@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Set of Frontend Dev-focused build tools to streamline and maintain consistent code bases in fast-paced agency settings",
   "author": "Walt Zielinski",
+  "scripts": {
+    "build": "gulp build"
+  },
   "browserslist": [
     "last 3 versions",
     "> .5%",
@@ -11,23 +14,22 @@
   ],
   "devDependencies": {
     "autoprefixer": "7.2.5",
-    "breakpoint-sass": "2.7.1",
     "browser-sync": "2.12.8",
     "browsersync-ssi": "0.2.4",
     "cssnano": "3.10.0",
     "eslint": "4.17.0",
     "gulp": "4.0.0",
     "gulp-concat": "2.6.1",
+    "gulp-dart-sass": "1.1.x",
     "gulp-postcss": "7.0.1",
     "gulp-sass-glob": "1.1.x",
-    "gulp-dart-sass": "1.1.x",
-    "sass": "1.x.x",
     "gulp-sourcemaps": "2.6.4",
     "gulp-svg-sprite": "^1.5.0",
     "gulp-svgo": "^2.2.1",
     "gulp-uglify": "3.0.0",
     "path": "0.12.7",
     "pump": "3.0.0",
+    "sass": "1.x.x",
     "sass-lint": "1.12.1",
     "uglify-js": "3.3.9"
   },
