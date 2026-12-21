@@ -1,5 +1,4 @@
 import { useEffect, useReducer, useRef } from 'react';
-import { STORAGE_KEYS } from '../config';
 import { countFor, QUESTIONS, remainingCars, type Question } from '../lib/explorer';
 import { EMPTY_FILTERS, filterGroup, isArrayFilter, isBlank, toggleValue } from '../lib/filters';
 import type { Car, Filters, FilterValue } from '../lib/types';
@@ -59,20 +58,22 @@ type ExplorerProps = {
   open: boolean;
   cars: Car[];
   onClose: () => void;
+  /** The last question was answered: these answers become My Matches. */
+  onComplete: (answers: Filters) => void;
   /** "View My Cars": apply the answers to the showroom. */
   onApply: (answers: Filters) => void;
 };
 
-export function Explorer({ open, cars, onClose, onApply }: ExplorerProps) {
+export function Explorer({ open, cars, onClose, onComplete, onApply }: ExplorerProps) {
   return (
     <Modal open={open} onClose={onClose} labelledBy="evExplorerModal-title">
       {/* Mounted only while open, so every visit starts over */}
-      {open && <Quiz cars={cars} onClose={onClose} onApply={onApply} />}
+      {open && <Quiz cars={cars} onClose={onClose} onComplete={onComplete} onApply={onApply} />}
     </Modal>
   );
 }
 
-function Quiz({ cars, onClose, onApply }: Omit<ExplorerProps, 'open'>) {
+function Quiz({ cars, onClose, onComplete, onApply }: Omit<ExplorerProps, 'open'>) {
   const [{ step, answers, valid }, dispatch] = useReducer(quizReducer, {
     step: SPLASH,
     answers: EMPTY_FILTERS,
@@ -90,10 +91,10 @@ function Quiz({ cars, onClose, onApply }: Omit<ExplorerProps, 'open'>) {
     legendRef.current?.focus();
   }, [step]);
 
-  // Finished answers are kept for the session as "My Matches"
+  // Finished answers become "My Matches"
   useEffect(() => {
-    if (complete) sessionStorage.setItem(STORAGE_KEYS.explorerResults, JSON.stringify(answers));
-  }, [complete, answers]);
+    if (complete) onComplete(answers);
+  }, [complete, answers, onComplete]);
 
   return (
     <div className="modal-content">

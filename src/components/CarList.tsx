@@ -26,7 +26,7 @@ function SkeletonCard() {
 }
 
 export function CarList() {
-  const { state, dispatch, data, results } = useShowroom();
+  const { state, dispatch, data, results, isActive } = useShowroom();
   const visible = results.slice(0, state.shown);
 
   // Animate the cards in once, when the data first arrives
@@ -109,6 +109,19 @@ export function CarList() {
             }}
           >
             Load More
+          </button>
+        </div>
+      )}
+
+      {isActive(state.explorerResults) && (
+        <div className="showroom__retake">
+          <p className="showroom__retake-text">Not quite right?</p>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => dispatch({ type: 'openExplorer' })}
+          >
+            Retake the Quiz
           </button>
         </div>
       )}

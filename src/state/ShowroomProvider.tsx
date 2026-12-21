@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useReducer, type ReactNode } from 'react';
+import { STORAGE_KEYS } from '../config';
 import type { CarsState } from '../hooks/useCars';
 import { appliedFilters, filterCars, hasFilters, sameFilters } from '../lib/filters';
 import { sortCars } from '../lib/sort';
@@ -23,6 +24,14 @@ export function ShowroomProvider({ data, children }: { data: CarsState; children
     const hash = buildHash({ filters, sort, showExplorer: false });
     window.history.replaceState(null, '', pathname + search + hash);
   }, [filters, sort]);
+
+  // My Matches lasts for the session
+  const { explorerResults } = state;
+  useEffect(() => {
+    if (explorerResults) {
+      sessionStorage.setItem(STORAGE_KEYS.explorerResults, JSON.stringify(explorerResults));
+    }
+  }, [explorerResults]);
 
   const value = useMemo<ShowroomContextValue>(
     () => ({

@@ -3,6 +3,14 @@ import { cars as fixtureCars, type Car } from '../fixtures/cars';
 
 export { expect, fixtureCars, type Car };
 
+/**
+ * Skip a test on the frozen Vue app (APP_TARGET=legacy), for behavior added during the port.
+ * Call it at the top of the test or describe block.
+ */
+export function reactOnly() {
+  base.skip(process.env.APP_TARGET === 'legacy', 'Added in the React app; not in legacy/');
+}
+
 const API = /api\.mockfly\.dev\/.*\/cars/;
 
 type Fixtures = {
@@ -139,6 +147,9 @@ export class Showroom {
   }
   explorerButton(name: 'Start' | 'Next' | 'Skip' | 'Back' | 'Close' | 'View My Cars') {
     return this.explorer.getByRole('button', { name, exact: name !== 'Close' });
+  }
+  get retakeQuiz() {
+    return this.page.getByRole('button', { name: 'Retake the Quiz' });
   }
   get explorerResults() {
     return this.explorer.getByText(/^Results: \d+ Vehicles?$/);

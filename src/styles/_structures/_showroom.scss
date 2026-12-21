@@ -534,4 +534,21 @@
 			display: block;
 		}
 	}
+
+	&__retake {
+		width: 100%;
+		padding: rem(40) 0;
+		text-align: center;
+
+		button {
+			margin: 0 auto;
+			display: block;
+		}
+	}
+
+	&__retake-text {
+		margin: 0 0 rem(16);
+		color: $black;
+		font-size: rem(18);
+	}
 }

@@ -8,7 +8,7 @@ export type ShowroomState = {
   sort: SortKey;
   /** How many cars of the filtered list are shown (Load More adds a page). */
   shown: number;
-  /** Ids of the cars picked for comparison, at most MAX_COMPARED. */
+  /** Ids of the cars picked for comparison, at most MAX_COMPARED. Cleared when the filters change. */
   compared: number[];
   /** The finished EV Explorer's answers, behind the "My Matches" persona. */
   explorerResults: Filters | null;
@@ -26,13 +26,18 @@ export type ShowroomAction =
   | { type: 'toggleCompare'; id: number }
   | { type: 'openExplorer' }
   | { type: 'closeExplorer' }
+  | { type: 'explorerCompleted'; results: Filters }
   | { type: 'explorerApplied'; results: Filters };
 
-/** New results start back at the first page. */
+/**
+ * New filters start back at the first page and clear the comparison, so a pick can't
+ * linger (and count toward the limit) after a filter hides it.
+ */
 const withFilters = (state: ShowroomState, filters: Filters): ShowroomState => ({
   ...state,
   filters,
   shown: PAGE_SIZE,
+  compared: [],
 });
 
 export function showroomReducer(state: ShowroomState, action: ShowroomAction): ShowroomState {
@@ -64,6 +69,9 @@ export function showroomReducer(state: ShowroomState, action: ShowroomAction): S
       return { ...state, explorerOpen: true };
     case 'closeExplorer':
       return { ...state, explorerOpen: false };
+    case 'explorerCompleted':
+      // A finished quiz replaces My Matches; an abandoned retake leaves them alone
+      return { ...state, explorerResults: action.results };
     case 'explorerApplied':
       return {
         ...withFilters(state, action.results),

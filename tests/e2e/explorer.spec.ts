@@ -1,4 +1,4 @@
-import { test, expect, type Showroom } from './support/app';
+import { test, expect, reactOnly, type Showroom } from './support/app';
 
 async function openExplorer(showroom: Showroom) {
   await showroom.persona('Find Your Match').click();
@@ -152,5 +152,51 @@ test.describe('EV Explorer', () => {
     await start(showroom);
     await expect(showroom.explorerOption('Hatchback')).not.toBeChecked();
     await expect(showroom.explorerResults).toHaveText('Results: 9 Vehicles');
+  });
+
+  test.describe('retaking the quiz', () => {
+    reactOnly();
+
+    test('My Matches offers a retake at the end of the list', async ({ showroom }) => {
+      await expect(showroom.retakeQuiz).toHaveCount(0);
+      await completeQuiz(showroom);
+      await showroom.explorerButton('View My Cars').click();
+      await expect(showroom.retakeQuiz).toBeVisible();
+
+      // Only while the My Matches filters are applied
+      await showroom.clearAll.click();
+      await expect(showroom.retakeQuiz).toHaveCount(0);
+    });
+
+    test('an abandoned retake keeps the old matches', async ({ showroom }) => {
+      await completeQuiz(showroom);
+      await showroom.explorerButton('View My Cars').click();
+
+      await showroom.retakeQuiz.click();
+      await expect(
+        showroom.explorer.getByRole('heading', { name: 'Find Your Match' }),
+      ).toBeVisible();
+      await showroom.explorerButton('Start').click();
+      await showroom.explorerButton('Close').click();
+
+      await showroom.expectCars(['Ioniq Electric']);
+      await expect(showroom.persona('My Matches')).toHaveClass(/\bactive\b/);
+    });
+
+    test('a finished retake replaces My Matches', async ({ showroom }) => {
+      await completeQuiz(showroom);
+      await showroom.explorerButton('View My Cars').click();
+
+      await showroom.retakeQuiz.click();
+      await showroom.explorerButton('Start').click();
+      await showroom.explorerOption('SUV').check();
+      await showroom.explorerButton('Next').click();
+      for (let i = 0; i < 4; i++) await showroom.explorerButton('Skip').click();
+      await showroom.explorerButton('View My Cars').click();
+
+      await showroom.expectPills(['SUV']);
+      await expect(showroom.count).toHaveText('2 Vehicles');
+      await expect(showroom.persona('My Matches')).toHaveClass(/\bactive\b/);
+    });
   });
 });

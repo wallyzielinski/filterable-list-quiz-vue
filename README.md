@@ -57,7 +57,8 @@ tests/e2e/          Playwright suite
 - **State:** `state/showroom.ts` is a reducer holding the filters, sort, paging, compare picks and Explorer state. `ShowroomProvider` derives the sorted and filtered lists and keeps the URL hash in sync.
 - **Shareable URLs:** the hash format matches the Vue app's (`#bodyType=SUV&budget=0%20-%2034999&showroomSort=price-asc`), so old links still work. `#showExplorer=true` opens the Explorer once.
 - **Dialogs:** Compare and the EV Explorer are native `<dialog>` elements, so the browser handles focus trapping, Escape and returning focus.
-- **My Matches:** finishing the Explorer saves the answers in `sessionStorage` (`ev-explorer-results`), and they become the "My Matches" persona.
+- **My Matches:** finishing the Explorer saves the answers in `sessionStorage` (`ev-explorer-results`), and they become the "My Matches" persona. While My Matches is applied, a "Retake the Quiz" button follows the list. A retake replaces the matches only if it's finished.
+- **Compare:** up to 3 picks. Any filter change (checkbox, pill, persona, quiz results) clears them, so a pick can't stay hidden while still counting toward the limit. Sorting and Load More keep them.
 
 ## Styles
 

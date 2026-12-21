@@ -1,4 +1,4 @@
-import { test, expect, fixtureCars, type Car } from './support/app';
+import { test, expect, fixtureCars, reactOnly, type Car } from './support/app';
 
 test.describe('compare', () => {
   test.beforeEach(async ({ showroom }) => {
@@ -110,5 +110,35 @@ test.describe('compare', () => {
 
     // Selections survive closing the dialog
     await expect(showroom.compareStatus).toHaveText('2 of 3 cars selected for comparison');
+  });
+
+  test.describe('when the filters change', () => {
+    reactOnly();
+
+    test('the comparison is cleared', async ({ showroom }) => {
+      for (const name of ['Leaf', 'Volt']) await showroom.compareCheckbox(name).check();
+      await expect(showroom.compareStatus).toHaveText('2 of 3 cars selected for comparison');
+
+      // Hatchback hides the Volt; no pick is left behind, hidden but counting toward the limit
+      await showroom.filter('Hatchback').check();
+      await expect(showroom.compareStatus).toBeHidden();
+      await expect(showroom.compareCheckbox('Leaf')).not.toBeChecked();
+    });
+
+    test('personas and pills clear it too', async ({ showroom }) => {
+      await showroom.compareCheckbox('Leaf').check();
+      await showroom.persona('Green Commute').click();
+      await expect(showroom.compareStatus).toBeHidden();
+
+      await showroom.compareCheckbox('Leaf').check();
+      await showroom.pills.first().click();
+      await expect(showroom.compareStatus).toBeHidden();
+    });
+
+    test('sorting keeps the picks', async ({ showroom }) => {
+      for (const name of ['Leaf', 'Volt']) await showroom.compareCheckbox(name).check();
+      await showroom.sort.selectOption({ label: 'Lowest Price' });
+      await expect(showroom.compareStatus).toHaveText('2 of 3 cars selected for comparison');
+    });
   });
 });
