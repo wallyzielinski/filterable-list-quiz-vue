@@ -4,10 +4,10 @@ import { defineConfig, devices } from '@playwright/test';
 // the React app is done when this passes unchanged (apart from support/app.ts selectors).
 //
 // APP_TARGET picks the app under test:
-//   legacy (default)  the frozen Vue build in legacy/, served as static files
-//   react             the Vite production build, via `vite preview`
+//   react (default)  the Vite production build, via `vite preview`
+//   legacy           the frozen Vue build in legacy/, served as static files
 const PORT = 4173;
-const target = process.env.APP_TARGET ?? 'legacy';
+const target = process.env.APP_TARGET ?? 'react';
 if (target !== 'legacy' && target !== 'react') {
   throw new Error(`APP_TARGET must be "legacy" or "react", got "${target}"`);
 }
@@ -39,6 +39,8 @@ export default defineConfig({
         }
       : {
           command: `yarn build && yarn preview --port ${PORT}`,
+          // No minimum skeleton time: tests wait for the real content anyway
+          env: { VITE_LOADING_DELAY_MS: '0' },
           url: `http://localhost:${PORT}/`,
           reuseExistingServer: false,
           timeout: 120_000,

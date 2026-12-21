@@ -1,38 +1,55 @@
 @use "../___foundations" as *;
 
 /* -------------------------------------------------------------------------- *\
- * Necessary styling for the modal to work
+ * Native <dialog class="modal">, opened with showModal()
  * -------------------------------------------------------------------------- */
 
- .modal-open {
-	// my addition to body element
-	// overflow: hidden;
+// Keep the page behind an open dialog from scrolling
+html:has(.modal[open]) {
+	overflow: hidden;
 }
-
 
 /* -------------------------------------------------------------------------- *\
  * Styling to make the modal look like a modal
  * -------------------------------------------------------------------------- */
 
+// The dialog fills the viewport and centres .modal-content; a click on the dialog
+// itself (outside the content) is a click on the backdrop.
 .modal {
-	display: flex;
 	position: fixed;
-	top: 0;
-	right: 0;
-	bottom: 0;
-	left: 0;
-	z-index: 9999;
-	justify-items: center;
-	align-items: center;
-	overflow: auto;
+	inset: 0;
 	width: 100%;
-	opacity: 0;
-	transition: opacity 300ms ease-in-out;
-	pointer-events: none;
+	height: 100%;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	overflow: auto;
 
-	&--visible {
+	&[open] {
+		display: flex;
+		justify-items: center;
+		align-items: center;
 		opacity: 1;
-		pointer-events: auto;
+		transition: opacity 300ms ease-in-out;
+
+		@starting-style {
+			opacity: 0;
+		}
+	}
+
+	&::backdrop {
+		background-color: rgba($charcoal, 0.8);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		&[open],
+		.modal-content {
+			transition: none;
+		}
 	}
 
 	&--narrow {
@@ -50,15 +67,6 @@
 			background-color: $white;
 		}
 	}
-}
-
-.modal-overlay {
-	position: fixed;
-	top: 0;
-	right: 0;
-	bottom: 0;
-	left: 0;
-	background-color: rgba(0, 0, 0, 0.66);
 }
 
 .modal-content {
@@ -81,8 +89,13 @@
 		} 
 	}
 
-	@at-root .modal--visible & {
+	// Slides up into place as the dialog opens
+	@at-root .modal[open] & {
 		margin-top: rem(0);
+
+		@starting-style {
+			margin-top: rem(30);
+		}
 	}
 
 	@include breakpoint($medium) {
@@ -145,10 +158,6 @@ and (-webkit-device-pixel-ratio : 3) {
 		max-height: 80vh;
 		height: auto;
 	}
-}
-
-.modal-overlay {
-	background-color: rgba($charcoal, 0.8);
 }
 
 .modal-title,

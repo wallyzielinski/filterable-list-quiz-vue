@@ -1,60 +1,55 @@
-import { Icon } from './components/Icon.tsx';
-
-// Phase 1 shell: the page frame with the real class names, so the migrated styles,
-// fonts and icon sprite can be checked. Data, filters and behavior arrive in Phases 2-4.
-const personas = [
-  'Find Your Match',
-  'Budget Conscious',
-  'Luxe & Lavish',
-  'Safety First',
-  'Green Commute',
-];
-const personaGroups = ['your-matches', 'budget', 'lux', 'family', 'commute'];
+import { useState } from 'react';
+import { AppliedFilters } from './components/AppliedFilters';
+import { CarList } from './components/CarList';
+import { CompareBar } from './components/CompareBar';
+import { CompareModal } from './components/CompareModal';
+import { Explorer } from './components/Explorer';
+import { FilterSidebar } from './components/FilterSidebar';
+import { Personas } from './components/Personas';
+import { ShowroomHeader } from './components/ShowroomHeader';
+import { useCars } from './hooks/useCars';
+import { ShowroomProvider } from './state/ShowroomProvider';
+import { useShowroom } from './state/showroomContext';
 
 export function App() {
+  const data = useCars();
+  return (
+    <ShowroomProvider data={data}>
+      <Showroom />
+    </ShowroomProvider>
+  );
+}
+
+function Showroom() {
+  const { state, dispatch, data } = useShowroom();
+  const [compareOpen, setCompareOpen] = useState(false);
+
   return (
     <div className="showroom">
       <main id="showroom">
         <div className="flex-wrap">
-          <div className="showroom__personas">
-            <div className="flex-wrap">
-              {personas.map((label, i) => (
-                <div key={label} className={`showroom__group showroom__group--${personaGroups[i]}`}>
-                  <button type="button" className="btn-reset">
-                    {label}
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
+          <Personas onOpenExplorer={() => dispatch({ type: 'openExplorer' })} />
 
           <div className="showroom__cars">
-            <div className="showroom__header flex-wrap">
-              <h2 className="showroom__count">Vehicles</h2>
-              <div className="showroom__controls">
-                <div className="select-wrap select-wrap--inset-label">
-                  <select id="showroomSort" className="showroom__sort" defaultValue="default">
-                    <option value="default">A - Z</option>
-                  </select>
-                  <label htmlFor="showroomSort">Sort</label>
-                </div>
-              </div>
-            </div>
-
-            <div className="showroom__list">
-              <ul>
-                <li className="showroom__no-results">
-                  <div>
-                    <Icon name="bodyType-sedan" width={120} height={36} />
-                    <p>The vehicle list arrives in Phase 4.</p>
-                  </div>
-                </li>
-              </ul>
-            </div>
+            <ShowroomHeader />
+            <AppliedFilters />
+            <CompareBar onCompare={() => setCompareOpen(true)} />
+            <CarList />
           </div>
 
-          <div id="filter-sidebar" className="showroom__sidebar" />
+          <FilterSidebar />
         </div>
+
+        <CompareModal open={compareOpen} onClose={() => setCompareOpen(false)} />
+        {/* The Explorer needs the cars, so it opens (even from #showExplorer) once they're in */}
+        {data.status === 'ready' && (
+          <Explorer
+            open={state.explorerOpen}
+            cars={data.cars}
+            onClose={() => dispatch({ type: 'closeExplorer' })}
+            onApply={(results) => dispatch({ type: 'explorerApplied', results })}
+          />
+        )}
       </main>
     </div>
   );

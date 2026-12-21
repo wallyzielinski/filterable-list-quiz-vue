@@ -4,7 +4,7 @@ You can see a live demo of the original Vue version on [Netlify](https://filtera
 
 This is a generic version of the production site [EZ-EV](https://www.ez-ev.com/showroom) (no longer live): a filterable list of vehicles with personas, side-by-side comparison and the EV Explorer quiz.
 
-The app is being ported from Vue 2 + jQuery + Gulp to React 19 + TypeScript + Vite, one phase per pull request. The frozen Vue build lives in `legacy/` until the React app reaches parity.
+The app has been ported from Vue 2 + jQuery + Gulp to React 19 + TypeScript + Vite. The frozen Vue build stays in `legacy/` for comparison until the cleanup phase.
 
 ## Requirements
 
@@ -37,14 +37,27 @@ yarn dev            # http://localhost:5173
 index.html          Vite entry page
 src/
   main.tsx          mounts <App />, loads the stylesheets
-  App.tsx
-  components/
+  App.tsx           page layout and the two dialogs
+  config.ts         API URL, page size, loading delay, storage keys
+  lib/              pure logic: filters, sorting, personas, URL hash, Explorer, formatting
+  state/            showroom reducer, context and provider
+  hooks/useCars.ts  loads the car list (session cache, minimum skeleton time)
+  components/       UI components
   icons/            SVGs for the icon sprite
   styles/           SCSS (see Styles)
 public/             served as-is from the site root: favicons, /images/*
-legacy/             frozen build of the Vue app (removed once React reaches parity)
+legacy/             frozen build of the Vue app (removed in the cleanup phase)
 tests/e2e/          Playwright suite
 ```
+
+## How it works
+
+- **Data:** `useCars()` fetches the cars API once per session and caches the response in `sessionStorage` (`list-data`). While it loads, the page shows its real controls (disabled) and a skeleton list.
+- **Loading delay:** the skeleton stays up for at least `VITE_LOADING_DELAY_MS` (default 800 ms), even on a cache hit, so the load reads as deliberate. Set it at build time, for example `VITE_LOADING_DELAY_MS=0 yarn build`.
+- **State:** `state/showroom.ts` is a reducer holding the filters, sort, paging, compare picks and Explorer state. `ShowroomProvider` derives the sorted and filtered lists and keeps the URL hash in sync.
+- **Shareable URLs:** the hash format matches the Vue app's (`#bodyType=SUV&budget=0%20-%2034999&showroomSort=price-asc`), so old links still work. `#showExplorer=true` opens the Explorer once.
+- **Dialogs:** Compare and the EV Explorer are native `<dialog>` elements, so the browser handles focus trapping, Escape and returning focus.
+- **My Matches:** finishing the Explorer saves the answers in `sessionStorage` (`ev-explorer-results`), and they become the "My Matches" persona.
 
 ## Styles
 
@@ -58,7 +71,7 @@ The SCSS uses Sass modules (`@use`), not `@import`.
 
 ## Icons
 
-Every SVG in `src/icons/` is built into one sprite by `@spiriit/vite-plugin-svg-spritemap`. The symbol id is the file name:
+Every SVG in `src/icons/` is built into one sprite by `@spiriit/vite-plugin-svg-spritemap`, after SVGO inlines each file's `<style>` rules (many logos reuse class names such as `.cls-1`, which would otherwise clash inside one sprite). The symbol id is the file name:
 
 ```tsx
 <Icon name="bodyType-suv" width={40} height={40} />
@@ -72,11 +85,11 @@ A Playwright suite in `tests/e2e/` describes how the showroom, filters, compare 
 
 ```sh
 yarn playwright install chromium            # once
-yarn test:e2e                               # against legacy/ (the Vue app)
-APP_TARGET=react yarn test:e2e              # against the Vite build
+yarn test:e2e                               # against the React build
+APP_TARGET=legacy yarn test:e2e             # against legacy/ (the Vue app)
 ```
 
-- `legacy` is the default target until the React app passes the suite. The React target builds the app and serves it with `vite preview`.
+- The React target builds the app with no loading delay and serves it with `vite preview`. Both targets pass the same 60 tests.
 - The cars API is mocked with `tests/e2e/fixtures/cars.ts`, so no test touches the network.
 - Selectors live in one page object, `tests/e2e/support/app.ts`. A new implementation only needs to change that file.
 
