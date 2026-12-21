@@ -1,6 +1,10 @@
 node_modules
+dist
 
-package-lock.json
+# Yarn 4 (Corepack supplies Yarn itself; yarn.lock is committed)
+.yarn/*
+!.yarn/patches
+.pnp.*
 
 .DS_Store
 

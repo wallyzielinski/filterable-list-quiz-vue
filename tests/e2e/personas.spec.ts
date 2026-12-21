@@ -66,7 +66,8 @@ test.describe('persona shortcuts', () => {
     // Safety First is seats [5, 6] + five body types; pick them in a different order
     await showroom.filter('6+ Seats').check();
     await showroom.filter('5 Seats').check();
-    for (const body of ['SUV', 'Minivan', 'Crossover', 'Hatchback', 'Sedan']) await showroom.filter(body).check();
+    for (const body of ['SUV', 'Minivan', 'Crossover', 'Hatchback', 'Sedan'])
+      await showroom.filter(body).check();
     await expect(showroom.persona('Safety First')).toHaveClass(/\bactive\b/);
   });
 });

@@ -74,7 +74,10 @@ test.describe('sidebar filters', () => {
     const brand = showroom.sidebar.locator('fieldset').filter({ hasText: /^\s*Brand/ });
     const applied = brand.locator('.filter-sidebar-applied');
     await expect(applied).toHaveCount(2);
-    await expect.poll(async () => (await applied.allTextContents()).map((t) => t.replace(/[,\s]+$/, '').trim()).sort())
+    await expect
+      .poll(async () =>
+        (await applied.allTextContents()).map((t) => t.replace(/[,\s]+$/, '').trim()).sort(),
+      )
       .toEqual(['Hyundai', 'Tesla']);
   });
 });
@@ -122,7 +125,7 @@ test.describe('applied-filter pills', () => {
     await expect(showroom.count).toHaveText('7 Vehicles');
   });
 
-  test('clicking the pill\'s X icon also removes it', async ({ showroom }) => {
+  test("clicking the pill's X icon also removes it", async ({ showroom }) => {
     await showroom.filter('Hatchback').check();
     await showroom.pills.locator('svg').click();
     await expect(showroom.pills).toHaveCount(0);

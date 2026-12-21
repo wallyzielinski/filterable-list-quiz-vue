@@ -13,8 +13,13 @@ test.describe('loading and the vehicle list', () => {
     await expect(ix).toContainText('Deal Available');
     await expect(ix.getByRole('row', { name: /Electric Range/ })).toContainText('300 mi');
     await expect(ix.getByRole('row', { name: /Yearly Gas Savings/ })).toContainText('$1,450');
-    await expect(ix.getByRole('row', { name: /MSRP After Federal Incentives/ })).toContainText('$76,500');
-    await expect(ix.getByRole('img', { name: 'iX xDrive' })).toHaveAttribute('src', /bmw-ix-xdrive50\.webp$/);
+    await expect(ix.getByRole('row', { name: /MSRP After Federal Incentives/ })).toContainText(
+      '$76,500',
+    );
+    await expect(ix.getByRole('img', { name: 'iX xDrive' })).toHaveAttribute(
+      'src',
+      /bmw-ix-xdrive50\.webp$/,
+    );
   });
 
   test('omits rows a car has no value for', async ({ showroom }) => {

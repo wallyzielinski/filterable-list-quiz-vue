@@ -1,43 +1,51 @@
 {
-  "name": "vue-filterable-list",
-  "version": "1.0.0",
-  "description": "Set of Frontend Dev-focused build tools to streamline and maintain consistent code bases in fast-paced agency settings",
+  "name": "ev-showroom",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Filterable EV showroom with comparison and the EV Explorer quiz",
   "author": "Walt Zielinski",
+  "type": "module",
+  "packageManager": "yarn@4.19.0",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
-    "build": "gulp build",
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui"
   },
   "browserslist": [
-    "last 3 versions",
-    "> .5%",
-    "Firefox ESR",
-    "not ie <= 8"
+    "defaults"
   ],
-  "devDependencies": {
-    "@playwright/test": "^1.66.1",
-    "autoprefixer": "7.2.5",
-    "browser-sync": "2.12.8",
-    "browsersync-ssi": "0.2.4",
-    "cssnano": "3.10.0",
-    "eslint": "4.17.0",
-    "gulp": "4.0.0",
-    "gulp-concat": "2.6.1",
-    "gulp-dart-sass": "1.1.x",
-    "gulp-postcss": "7.0.1",
-    "gulp-sass-glob": "1.1.x",
-    "gulp-sourcemaps": "2.6.4",
-    "gulp-svg-sprite": "^1.5.0",
-    "gulp-svgo": "^2.2.1",
-    "gulp-uglify": "3.0.0",
-    "path": "0.12.7",
-    "pump": "3.0.0",
-    "sass": "1.x.x",
-    "sass-lint": "1.12.1",
-    "uglify-js": "3.3.9"
-  },
   "dependencies": {
-    "gulp-cli": "2.0.1",
-    "gulp-replace": "1.0.0"
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@playwright/test": "^1.0.0",
+    "@spiriit/vite-plugin-svg-spritemap": "^7.0.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "autoprefixer": "^10.0.0",
+    "eslint": "^10.0.0",
+    "eslint-config-prettier": "^10.0.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "eslint-plugin-react-refresh": "^0.5.0",
+    "globals": "^17.0.0",
+    "postcss": "^8.0.0",
+    "prettier": "^3.0.0",
+    "sass": "^1.0.0",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.0.0",
+    "vite": "^8.0.0"
   }
 }

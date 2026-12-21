@@ -1,0 +1,23 @@
+@use "../config" as *;
+
+/*------------------------------------------
+ Colors
+-------------------------------------------*/
+
+$banana: #ffdb58;
+$orange: orange;
+
+$black: #000;
+$charcoal: #333;
+$silver: #565656;
+$midgray: #757575;
+$white: #fff;
+$accent: #3bb2bc;
+
+$text-heading: $orange;
+$text-body: $banana;
+
+@if $print {
+	$text-heading: $black !important;
+	$text-body: $black !important;
+}

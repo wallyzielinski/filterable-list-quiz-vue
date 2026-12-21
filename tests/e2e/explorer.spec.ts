@@ -87,19 +87,29 @@ test.describe('EV Explorer', () => {
 
   test('full quiz applies the answers to the showroom', async ({ showroom }) => {
     await completeQuiz(showroom);
-    await expect(showroom.explorer.getByRole('heading', { name: /^We found 1 cars? for you!$/ })).toBeVisible();
+    await expect(
+      showroom.explorer.getByRole('heading', { name: /^We found 1 cars? for you!$/ }),
+    ).toBeVisible();
 
     await showroom.explorerButton('View My Cars').click();
     await expect(showroom.explorer).toBeHidden();
     await showroom.expectCars(['Ioniq Electric']);
     await showroom.expectPills([
-      'Hatchback', '5 Seats', '< 50 mi. commute', 'Hyundai', 'Nissan', '< $35,000 (Economy)',
+      'Hatchback',
+      '5 Seats',
+      '< 50 mi. commute',
+      'Hyundai',
+      'Nissan',
+      '< $35,000 (Economy)',
     ]);
     await expect(showroom.filter('Hatchback')).toBeChecked();
     await expect(showroom.persona('My Matches')).toBeVisible();
   });
 
-  test('"My Matches" is remembered for the session and toggles the saved answers', async ({ showroom, page }) => {
+  test('"My Matches" is remembered for the session and toggles the saved answers', async ({
+    showroom,
+    page,
+  }) => {
     await completeQuiz(showroom);
     await showroom.explorerButton('View My Cars').click();
     await expect(showroom.persona('My Matches')).toHaveClass(/\bactive\b/);
@@ -117,7 +127,10 @@ test.describe('EV Explorer', () => {
     await expect(showroom.count).toHaveText('9 Vehicles');
   });
 
-  test('closes with the Close button or Escape, without touching filters', async ({ showroom, page }) => {
+  test('closes with the Close button or Escape, without touching filters', async ({
+    showroom,
+    page,
+  }) => {
     await start(showroom);
     await showroom.explorerOption('Hatchback').check();
 

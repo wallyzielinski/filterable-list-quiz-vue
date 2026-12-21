@@ -24,7 +24,10 @@ export const test = base.extend<Fixtures>({
       calls.count++;
       return api.fails
         ? route.fulfill({ status: 500, body: 'error' })
-        : route.fulfill({ contentType: 'application/json', body: JSON.stringify(api.cars ?? fixtureCars) });
+        : route.fulfill({
+            contentType: 'application/json',
+            body: JSON.stringify(api.cars ?? fixtureCars),
+          });
     });
     // Keep tests offline: the Vue page pulls jQuery from a CDN and fonts from Google.
     await page.route(/cdnjs\.cloudflare\.com/, (route) => route.abort());
@@ -69,7 +72,8 @@ export class Showroom {
   /** Asserts the applied-filter pills, in any order. */
   async expectPills(labels: string[]) {
     await expect(this.pills).toHaveCount(labels.length);
-    await expect.poll(async () => (await this.pills.allTextContents()).map((t) => t.trim()).sort())
+    await expect
+      .poll(async () => (await this.pills.allTextContents()).map((t) => t.trim()).sort())
       .toEqual([...labels].sort());
   }
   async expectCarSet(names: string[]) {
@@ -129,7 +133,9 @@ export class Showroom {
   }
   /** An answer's <label>; its text is the option label followed by the remaining-car count. */
   explorerOption(label: string) {
-    return this.explorer.locator('label').filter({ hasText: new RegExp(`^\\s*${escape(label)}\\s*\\d+\\s*$`) });
+    return this.explorer
+      .locator('label')
+      .filter({ hasText: new RegExp(`^\\s*${escape(label)}\\s*\\d+\\s*$`) });
   }
   explorerButton(name: 'Start' | 'Next' | 'Skip' | 'Back' | 'Close' | 'View My Cars') {
     return this.explorer.getByRole('button', { name, exact: name !== 'Close' });

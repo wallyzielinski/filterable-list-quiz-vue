@@ -38,7 +38,8 @@ test.describe('compare', () => {
   });
 
   test('comparison table', async ({ showroom }) => {
-    for (const name of ['iX xDrive', 'Volt', 'Sonata']) await showroom.compareCheckbox(name).check();
+    for (const name of ['iX xDrive', 'Volt', 'Sonata'])
+      await showroom.compareCheckbox(name).check();
     await showroom.compareButton.click();
 
     const dialog = showroom.compareDialog;
@@ -47,15 +48,16 @@ test.describe('compare', () => {
     // Work out the expected values from the fixture, in whatever column order is shown.
     const headers = dialog.getByRole('columnheader');
     await expect(headers).toHaveCount(3);
-    const order = (await headers.evaluateAll((els) => els.map((el) => el.getAttribute('aria-label') ?? '')))
-      .map((label) => fixtureCars.find((c) => `${c.brand} ${c.name}` === label)!);
+    const order = (
+      await headers.evaluateAll((els) => els.map((el) => el.getAttribute('aria-label') ?? ''))
+    ).map((label) => fixtureCars.find((c) => `${c.brand} ${c.name}` === label)!);
     expect(order.map((c) => c.name).sort()).toEqual(['Sonata', 'Volt', 'iX xDrive'].sort());
 
     const usd = (n: number) => '$' + n.toLocaleString('en-US');
     const miles = (n: number) => `${n} miles`;
     const afterDiscounts = (c: Car) => c.price - c.federalIncentivesValue - c.stateRebateValue;
     const expected: Record<string, (c: Car) => string> = {
-      'MSRP': (c) => usd(c.price),
+      MSRP: (c) => usd(c.price),
       'Federal Incentives': (c) => usd(c.federalIncentivesValue),
       'State Rebate': (c) => usd(c.stateRebateValue),
       'MSRP After Discounts *': (c) => usd(afterDiscounts(c)),
@@ -69,7 +71,8 @@ test.describe('compare', () => {
       '0-60 Acceleration': (c) => (c.acceleration ? `${c.acceleration} seconds` : 'N/A'),
       'CO2 emissions gas equivalent': (c) =>
         c.co2EmissionsGasEquivalent ? c.co2EmissionsGasEquivalent.toLocaleString('en-US') : 'N/A',
-      'Carbon Footprint': (c) => (c.carbonFootprint ? `${c.carbonFootprint.toLocaleString('en-US')} lbs CO2` : 'N/A'),
+      'Carbon Footprint': (c) =>
+        c.carbonFootprint ? `${c.carbonFootprint.toLocaleString('en-US')} lbs CO2` : 'N/A',
     };
 
     for (const [rowName, value] of Object.entries(expected)) {
@@ -80,7 +83,7 @@ test.describe('compare', () => {
     }
   });
 
-  test('columns follow the list\'s sort order', async ({ showroom }) => {
+  test("columns follow the list's sort order", async ({ showroom }) => {
     for (const name of ['Volt', 'Leaf', 'Model 3']) await showroom.compareCheckbox(name).check();
     await showroom.compareButton.click();
     const headings = showroom.compareDialog.getByRole('columnheader').getByRole('heading');

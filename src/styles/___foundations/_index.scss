@@ -1,0 +1,10 @@
+// Everything partials need to share: settings, mixins, functions and tokens.
+// `@use "<path>/___foundations" as *;` in a partial loads this file.
+// Only definitions belong here; stylesheets that output CSS are loaded in order by _all.scss.
+@forward "config";
+@forward "mixins/breakpoints";
+@forward "mixins/utilities";
+@forward "tokens/colors";
+@forward "tokens/spacing";
+@forward "tokens/svg";
+@forward "tokens/type";
