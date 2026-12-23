@@ -1,0 +1,8 @@
+dist
+legacy
+playwright-report
+test-results
+.yarn
+yarn.lock
+# Existing SCSS (tabs, CRLF) is not reformatted yet
+src/styles
