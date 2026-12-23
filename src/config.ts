@@ -1,5 +1,4 @@
-export const CARS_API_URL =
-  'https://api.mockfly.dev/mocks/5d06445a-5fc7-4723-8938-1abb278ad4bb/cars';
+export const CARS_API_URL = 'https://6b2c101c834721165eb5ab50.mockapi.io/cars';
 
 /**
  * Shortest time the loading skeleton stays up, even when the data is already cached,

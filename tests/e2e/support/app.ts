@@ -11,7 +11,7 @@ export function reactOnly() {
   base.skip(process.env.APP_TARGET === 'legacy', 'Added in the React app; not in legacy/');
 }
 
-const API = /api\.mockfly\.dev\/.*\/cars/;
+const API = /mockapi\.io\/.*\/cars/;
 
 type Fixtures = {
   /**
