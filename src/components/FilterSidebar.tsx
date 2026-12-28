@@ -3,7 +3,7 @@ import type { FilterValue } from '../lib/types';
 import { useShowroom } from '../state/showroomContext';
 
 export function FilterSidebar() {
-  const { state, dispatch, data, applied } = useShowroom();
+  const { state, dispatch, data } = useShowroom();
   const disabled = data.status !== 'ready';
 
   return (
@@ -17,17 +17,6 @@ export function FilterSidebar() {
           <fieldset key={group.key} className="filter-sidebar-fieldset" disabled={disabled}>
             <div className="accordion__tab">
               <legend className="filter-sidebar-legend">{group.label}</legend>
-
-              <div className="filter-sidebar-applied-filters">
-                {applied
-                  .filter((tag) => tag.key === group.key)
-                  .map((tag) => (
-                    <span key={String(tag.value)} className="filter-sidebar-applied">
-                      {tag.label}
-                      <span className="comma">, </span>
-                    </span>
-                  ))}
-              </div>
             </div>
 
             <div className="accordion__panel filter-sidebar-filter-options">
